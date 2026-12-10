@@ -1,0 +1,33 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+model User {
+  id String @id
+  googleId String @unique
+  name String
+  email String @unique
+  avatar String?
+  slackAccessToken String?
+  slackChannelId String?
+  createdAt DateTime @default(now())
+  emails Email[]
+}
+model Email {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  recipient String
+  senderEmail String
+  subject String
+  body String
+  scheduledAt DateTime
+  sentAt DateTime?
+  status String @default("scheduled")
+  idempotencyKey String @unique
+  error String?
+  previewUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, status, scheduledAt])
+  @@index([senderEmail, scheduledAt])
+}
